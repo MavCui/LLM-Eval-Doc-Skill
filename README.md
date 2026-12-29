@@ -51,7 +51,7 @@
 
 ```bash
 mkdir -p "$HOME/.agents/skills"
-git clone https://github.com/ZhanlinCui/LLM-Eval-Doc-Skill.git \
+git clone https://github.com/MavCui/LLM-Eval-Doc-Skill.git \
   "$HOME/.agents/skills/model-evaluation-doc"
 ```
 
