@@ -129,3 +129,7 @@ python3 -m unittest discover -s tests -v
 文档写完不等于实验做完，离线通过也不能证明线上有收益。
 
 **延伸阅读：** [Skill 指令](SKILL.md) · [报告骨架](references/report-template.md) · [方法来源与边界](references/sources.md)
+
+## 许可证
+
+采用 [PolyForm Noncommercial 1.0.0](LICENSE) 许可：可用于个人、研究和教育等非商业用途，**禁止商用**。

@@ -134,3 +134,7 @@ python3 -m unittest discover -s tests -v
 A finished report is not a finished experiment, and passing offline does not prove a benefit in production.
 
 **Read further:** [Skill instructions](SKILL.md) · [Report template](references/report-template.md) · [Sources and their limits](references/sources.md)
+
+## License
+
+Source-available under [PolyForm Noncommercial 1.0.0](LICENSE). Personal, research and educational use is allowed; **commercial use is not**.
