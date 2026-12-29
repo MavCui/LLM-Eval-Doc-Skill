@@ -1,53 +1,47 @@
-<p align="center"><strong>简体中文</strong> · <a href="README.en.md">English</a></p>
-
 <p align="center">
-  <img src="assets/readme-cover.jpg" alt="模型评测文档 — 从证据到决策" width="100%" />
+  <img src="assets/readme-cover.jpg" alt="模型评测文档：从证据到决策" width="100%" />
 </p>
 
-<h1 align="center">模型评测文档</h1>
+# 模型评测文档
 
-<p align="center"><strong>让评测结果支持模型选型、版本升级与上线决策。</strong></p>
-<p align="center">A decision-oriented evaluation skill for LLMs, classifiers, RAG and agents.</p>
+**简体中文** · [English](README.en.md)
 
-<p align="center">
-  <img alt="Codex Skill" src="https://img.shields.io/badge/Codex-Skill-194B4C?style=flat-square" />
-  <img alt="Evidence first" src="https://img.shields.io/badge/Evidence-First-194B4C?style=flat-square" />
-  <img alt="Python standard library" src="https://img.shields.io/badge/Python-Standard_Library-194B4C?style=flat-square" />
-</p>
+**新模型能不能上线？给出一个证据撑得住的答案。**
+
+这是一个 Agent Skill，用来设计、撰写和审阅 LLM、分类模型、RAG 与 Agent 的评测文档。它从你要做的决定出发，把关键数字逐一对应到来源；证据不够时，也会直接说明。
 
 <p align="center">
-  <a href="#快速开始">快速开始</a> ·
-  <a href="#使用示例">使用示例</a> ·
-  <a href="#方法与边界">方法与边界</a> ·
-  <a href="SKILL.md">Skill 指令</a> ·
-  <a href="references/sources.md">方法来源</a>
+  <img src="assets/figure-audit-zh.svg" alt="两行各 20 次运行。基线成功 17 次，成功率 85.0%。候选在 18 次有记录的运行中成功 16 次，看似 88.9%，但按计划的 20 次算只有 80.0%。有两次运行没有记录，所以审计给出 null，退出码为 1。" width="100%">
 </p>
 
----
+表面上，候选模型领先四个百分点。但它有两次运行没有留下记录，真实成功率可能落在 80% 到 90% 之间，比基线高或低都有可能。仓库自带的审计脚本能在结论写进汇报之前发现这个问题。用同一份数据试试：
 
-一份好的评测文档，应当说明：模型适合什么任务、相对基线有什么收益、付出什么代价、在哪些条件下不能采用，以及别人如何验证这些结论。
-
-**Model Evaluation Doc** 将这条证据链做成可复用的 Codex Skill：从业务验收标准出发，设计实验、核对证据、分析失败，最后给出有适用范围和采用条件的建议。
-
-```text
-业务决定 → 代表性任务 → 评分与实验协议 → 可追溯证据 → 有边界的建议
+```bash
+python3 scripts/audit_evidence.py examples/missing-runs.json
 ```
 
-## 能帮你完成什么
+## 手上有什么，就从哪里开始
 
-| 你已有的材料 | Skill 的工作 | 主要交付 |
-|---|---|---|
-| 任务说明、候选模型或上线目标 | 设计评测 | 执行方案、指标与评分规则、数据计划、结果表头 |
-| 汇总结果、逐条日志或实验产物 | 撰写报告 | 决策摘要、结果与切片、失败分析、证据账本、复现入口 |
-| 一份已有评测文档 | 审阅与修订 | 按决策影响排序的问题、修订内容、补测优先级 |
+| 你有 | 你会得到 |
+|---|---|
+| **一个问题**，还没有数据 | 可执行的评测方案：指标、评分规则、验收门槛和空白结果表 |
+| **一批结果**，日志或汇总都行 | 一份报告：建议、分切片结果、失败分析和证据账本 |
+| **一份写好的报告** | 按对决策的影响排序的问题，以及修改 |
 
-可直接使用现有模板和日志。没有实测数据时交付方案；只有汇总数据时保留其来源并标记核验限制。
+没有数据就只出方案，不编造结果。只有汇总数字时，会一直标注为“未复核”。
 
-## 快速开始
+## 每条结论有多可靠
 
-### 1. 安装
+| 标签 | 条件 |
+|---|---|
+| **已核验** | 能定位到来源，关键计算检查过 |
+| **已报告，未复核** | 有人给了数字，但缺少原始记录 |
+| **待验证假设** | 属于解释或预测，并附上验证方法 |
+| **缺失** | 目前没有，并说明会影响哪个判断 |
 
-将整个仓库克隆为一个 Skill 文件夹：
+风险门槛和平均分分开看。即使候选整体更好、更便宜，只要越过事先设定的红线，就不能通过。
+
+## 安装
 
 ```bash
 mkdir -p "$HOME/.agents/skills"
@@ -55,13 +49,9 @@ git clone https://github.com/MavCui/LLM-Eval-Doc-Skill.git \
   "$HOME/.agents/skills/model-evaluation-doc"
 ```
 
-上述用户级目录采用 [Codex 官方本地 Skill 说明](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills)。项目级使用时，也可将完整 Skill 文件夹放入项目的 `.agents/skills/`。若当前环境使用其他发现目录，请以该环境的设置为准。
+这是 [Codex 查找本地 Skill 的位置](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills)之一。使用其他 Agent 时，克隆到它自己的 Skill 目录即可，请保持文件夹完整。
 
-Codex 会检测 Skill 变化；若选择器中未显示，可重启 Codex。完整目录应包含根目录的 `SKILL.md` 及其 `references/`、`scripts/` 等资源。
-
-### 2. 调用
-
-在 Codex 中输入：
+然后说明要做的决定、真实任务和已有证据：
 
 ```text
 使用 $model-evaluation-doc，判断模型 A 能否替换当前模型 B。
@@ -69,17 +59,10 @@ Codex 会检测 Skill 变化；若选择器中未显示，可重启 Codex。完�
 请生成支持选型决策的评测文档，核验关键指标，并标明证据缺口和采用条件。
 ```
 
-优先提供三类信息：**要做什么决定、真实任务是什么、已有何种证据**。已有的 Prompt、配置、数据版本和原始日志可以一并附上；材料不足时，Skill 会用明确的假设推进方案，并指出影响结论的缺口。
+<details>
+<summary><strong>另外三个可以直接复制的提示词</strong></summary>
 
-### 3. 更新
-
-```bash
-git -C "$HOME/.agents/skills/model-evaluation-doc" pull --ff-only
-```
-
-## 使用示例
-
-### 从零设计评测
+**从零设计**
 
 ```text
 使用 $model-evaluation-doc。
@@ -88,16 +71,7 @@ git -C "$HOME/.agents/skills/model-evaluation-doc" pull --ff-only
 请先产出可执行方案，建议验收标准时注明依据和待确认项。
 ```
 
-### 将已有数据变成报告
-
-```text
-使用 $model-evaluation-doc。
-请读取我提供的模型配置、逐条运行记录和评分文件，评估候选能否替换基线。
-复算关键指标，分开质量、风险、成本与延迟，给出配对比较的适用方法，
-并将推荐依赖的结论定位到原始证据。
-```
-
-### 审阅已有结论
+**审阅报告**
 
 ```text
 使用 $model-evaluation-doc 审阅这份 Agent 评测报告。
@@ -105,7 +79,7 @@ git -C "$HOME/.agents/skills/model-evaluation-doc" pull --ff-only
 以及统计证据是否足以支撑上线建议。保留原结构并直接修改。
 ```
 
-### 检查决策模型的稳定性
+**检查决策稳定性**
 
 ```text
 使用 $model-evaluation-doc。
@@ -114,94 +88,44 @@ git -C "$HOME/.agents/skills/model-evaluation-doc" pull --ff-only
 明确语义标签映射、统计单位及分母。
 ```
 
-## 方法与边界
+</details>
 
-### 证据强度决定结论强度
+## 不同系统，检查重点不同
 
-| 证据状态 | 文档如何处理 |
-|---|---|
-| 已核验 | 给出定位、计算口径与核验范围 |
-| 已报告，未复核 | 保留用户或外部汇总，披露缺少的原始材料 |
-| 待验证假设 | 将解释、预测或建议与观察事实分开，说明验证方式 |
-| 缺失 | 说明缺口会影响什么判断，以及优先补什么 |
+- **分类模型：** 逐类表现、高风险错误、阈值、概率校准。
+- **换个说法或顺序：** 是决定真的变了，还是只有标签变了。
+- **RAG 与开放生成：** 正确性、检索覆盖，以及引用是否真的支持结论。
+- **Agent：** 任务的真实终态、权限、副作用，以及尝试次数是否对等。
 
-关键主张通过 `claim_id` 连接到数据范围、配置、分母、计算与证据位置。完整结构见 [报告骨架](references/report-template.md)。
+详见[评测方法](references/methodology.md)和[专项模块](references/task-modules.md)。
 
-### 按任务加载专项规则
+<details>
+<summary><strong>用审计脚本检查自己的日志</strong></summary>
 
-| 对象 | 重点检查 |
-|---|---|
-| 分类与概率决策 | 逐类表现、混淆、高风险错误、阈值、概率校准 |
-| 语义等价扰动 | 标签映射、决策翻转、组内一致性、变体依赖 |
-| 开放生成与 RAG | 正确性、完整性、检索覆盖、证据忠实性、引用支持 |
-| Agent 与工具系统 | 真实终态、工具与权限、恢复、副作用、尝试预算 |
-
-详见 [评测方法](references/methodology.md) 与 [专项模块](references/task-modules.md)。
-
-### 结论需要通过六项检查
-
-**能决策 · 能追溯 · 能复跑 · 能质疑 · 能行动 · 能维护**
-
-Skill 会区分模型、系统和产品层级；保留超时、失败和重试的成本；处理重复运行与变体的依赖；将风险硬门槛与平均质量、成本收益分开。没有充分证据时，建议可以是继续保留基线或完成指定补测。
-
-本仓库提供评测文档工作流和可选的数据核验工具。实际实验仍依赖用户提供的数据、模型调用环境及授权；文档完成不等于实验完成，离线通过不自动证明线上收益。Word、PDF 等排版导出取决于运行环境可用的文档能力。
-
-## 可选：证据检查脚本
-
-已有明确二元成功条件、且需要对账时，可将现有日志映射为 [证据交换格式](references/evidence-contract.md)，再运行：
+先把日志映射为[证据交换格式](references/evidence-contract.md)，再运行：
 
 ```bash
 python3 scripts/audit_evidence.py /path/to/evidence.json --out /path/to/audit.json
 ```
 
-脚本仅依赖 Python 3 标准库，检查计划/实际覆盖、重复记录、成功率分母、未知成本和基础汇总。`/path/to/…` 为使用者自己的文件路径。
-
 | 退出码 | 含义 |
 |---|---|
 | `0` | 已实现的检查项未发现问题 |
 | `1` | 存在需要解决或披露的缺口 |
-| `2` | 输入无效或文件读写失败 |
+| `2` | 输入无效，或文件读写失败 |
 
-脚本不验证原始记录真实性、引用内容、裁判正确性或统计独立性，也不生成置信区间或上线认证。
+只需要 Python 3，适合能明确判定成功或失败的任务。脚本只对账，不做裁判：它无法判断记录是否真实、评分是否正确、样本是否独立，也不计算置信区间。
 
-## 仓库导航
+</details>
 
-```text
-.
-├── README.md                        # 中文说明
-├── README.en.md                     # English documentation
-├── SKILL.md                         # 入口与决策工作流
-├── agents/openai.yaml               # 名称、描述与默认调用提示
-├── references/
-│   ├── methodology.md               # 数据、协议、评分与统计判断
-│   ├── task-modules.md              # 分类、扰动、RAG、Agent 专项
-│   ├── report-template.md           # 自适应报告骨架
-│   ├── evidence-contract.md         # 可选证据格式与脚本口径
-│   └── sources.md                   # 原始方法来源与使用边界
-├── scripts/audit_evidence.py         # 确定性证据对账
-├── tests/test_audit_evidence.py      # 脚本回归测试
-├── evals/scenarios.json              # 8 个行为回归场景
-└── assets/readme-cover.jpg           # README 封面
-```
+## 测试到哪一步
 
-## 验证与维护
+21 项脚本测试全部通过。针对 Skill 本身的 [8 个行为场景](evals/scenarios.json)已经写好，但**尚未用模型独立测试**。
 
 ```bash
 python3 -m unittest discover -s tests -v
 ```
 
-当前 **21 项脚本测试已通过**，覆盖缺失运行、未知成本、重复记录、超时、未评分、非法数值和 CLI 输出等账目边界；Skill 结构校验已通过。
+文档写完不等于实验做完，离线通过也不能证明线上有收益。
 
-另提供 [8 个行为回归场景](evals/scenarios.json)，用于观察实际产出是否遵守证据和决策边界。**这些场景尚未完成独立模型测试**，不能与脚本测试混为一谈。
-
-修改方法或指令后，用真实任务检查建议是否改变、证据是否可定位、未验证内容是否被明确标注；修改脚本后重跑上述测试。提交问题时附最小输入、预期行为与实际结果，业务样本请先脱敏。
-
-## 方法来源
-
-设计参考 OpenAI 评测实践、Anthropic Agent 评测经验、Stanford HELM、LLM-as-a-Judge 研究及 NIST 二项率区间资料。每类来源支持什么、不支持什么，见 [完整来源说明](references/sources.md)。
-
-本 Skill 的决策约定、证据状态、报告结构与审阅分级是综合设计；实际业务结论必须由本次实验支持。
-
----
-
-<p align="center"><strong>把“模型表现如何”写清楚，把“接下来怎么做”落到证据上。</strong></p>
+**延伸阅读：** [Skill 指令](SKILL.md) · [报告骨架](references/report-template.md) · [方法来源与边界](references/sources.md)
